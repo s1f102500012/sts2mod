@@ -663,6 +663,13 @@ public static class ModEntry
 			.Select(static act => act.ToMutable())
 			.ToList();
 		RunStateActsSetter.Invoke(state, new object[] { rebuiltActs });
+
+		// 自定义第四幕重建为三幕后，旧索引可能越界。
+		// 在后续异步切换及地图关闭回调之前恢复有效索引。
+		if (rebuiltActs.Count > 0 && state.CurrentActIndex >= rebuiltActs.Count)
+		{
+			state.CurrentActIndex = 0;
+		}
 	}
 
 	private static string CreateDeterministicLoopSeed(RunState state, int nextLoopIndex)
